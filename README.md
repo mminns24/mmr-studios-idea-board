@@ -2,11 +2,11 @@
 
 Standalone version of the MMR Studios app. The design and functionality are retained: currently working on, four color-coded idea categories, optional due dates, search, status/category filters, contributor names, editing and deletion.
 
-**Stack:** React + TypeScript + Vite, Supabase PostgreSQL and Supabase Auth. Deploy to Vercel (or any static web host). The board is publicly readable; contributors must create an account and sign in. Contributors can change only their own ideas. An administrator can moderate all ideas. No service-role key or server is required.
+**Stack:** React + TypeScript + Vite, Supabase PostgreSQL and Supabase Auth. Deploy to GitHub Pages using the included workflow (or another static web host). The board is publicly readable; contributors must create an account and sign in. Contributors can change only their own ideas. An administrator can moderate all ideas. No service-role key or server is required.
 
 ## 1. GitHub
 
-Create an empty private repository named **mmr-studios-idea-board** in your account. Extract this ZIP and upload or commit the contents of its folder, with `package.json` at the repository root. Keep `.env.local` private.
+Create an empty repository named **mmr-studios-idea-board** in your account. Extract this ZIP and upload or commit the contents of its folder, with `package.json` at the repository root. Keep `.env.local` private.
 
 If using Git on your own computer:
 
@@ -28,18 +28,15 @@ The included workflow runs the TypeScript build and database permission tests on
 3. The frontend is preconfigured for this project's URL and public publishable key. To target another project, override the two VITE environment variables. Never use a service-role or secret key in the frontend.
 4. Keep email/password sign-up enabled and email confirmation on. Leave anonymous sign-ins off. Configure a custom SMTP service before inviting external contributors: Supabase's built-in email service is restricted to project team addresses and has low rate limits. See <https://supabase.com/docs/guides/auth/auth-smtp>. Enable an appropriate password policy and review authentication rate limits.
 
-## 3. Deploy the app
+## 3. Deploy with GitHub Pages (no Vercel needed)
 
-In Vercel, import the GitHub repository as a Vite project. Build command: `npm run build`. Output directory: `dist`. The app already has the public config for the MMR Studios Supabase project. Optionally override it with these environment variables:
+1. Go to GitHub repository Settings → General → Danger Zone and make the repository public if using GitHub Free. The source contains only a public Supabase publishable key, not a secret/service-role key.
+2. In Settings → Pages, under Build and deployment, select **GitHub Actions** as the source.
+3. In Actions, choose **Publish GitHub Pages**, select Run workflow, and use the main branch. Later pushes to main automatically rebuild and publish the app. The workflow runs the permission tests and production build before publishing.
+4. The expected URL is https://mminns24.github.io/mmr-studios-idea-board/ (verify the actual deployment URL in Pages settings).
+5. In Supabase Authentication → URL Configuration, set **Site URL** to the actual deployed app URL, including its repository path and trailing slash, and add that exact URL to Redirect URLs. For local development, add `http://localhost:5173/` too. Configure custom SMTP for contributor email confirmation and password resets before sharing.
 
-```
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
-```
-
-If overriding, use the exact values from your Supabase project. They're intentionally public frontend configuration. Do not add any Supabase secret/service-role credentials under a VITE_ prefix.
-
-Deploy, then in Supabase Authentication → URL Configuration, set **Site URL** to the actual deployed app URL and add its exact root URL to Redirect URLs. This enables email confirmation and password resets. For local development, add `http://localhost:5173/` as well.
+The frontend is already configured with the project's Supabase URL and public publishable key. Optional local environment variable overrides are described in `.env.example`. Never add a private service-role key to a browser build.
 
 ## 4. Give the studio owner moderation permissions
 
